@@ -5,11 +5,13 @@ description: >-
   Before completing any form the agent fetches the last 3 submissions and
   infers whether this one is a repeat; blocks upload while required fields
   are missing (user may force); lightly probes for optional fields; remembers
-  standing answers like "always skip field X" in project memory or an
-  instructions file; matches or exceeds the data quality of prior submissions
-  (e.g. "A106" not "Carbon Steel" for a pipe grade); and defeats
-  pencil-whipping by reading back every copied field for explicit approval
-  when the user says "just copy the last form". Ideal for QCDatabase.AI
+  standing answers like "always skip field X"; matches or exceeds the data
+  quality of prior submissions ("A106" not "Carbon Steel" for a pipe grade);
+  and defeats pencil-whipping by reading back every copied field for approval
+  when the user says "just copy the last form". Ships a stdlib-only
+  scripts/form_session.py holding previous forms plus draft in one JSON
+  session dict, with markdown/HTML comparison tables and save/resume of a
+  partial fill without re-fetching. Ideal for QCDatabase.AI
   custom forms over its MCP server or the Forms module of Autodesk Forma
   (with an MCP server), but works with any form system, including a folder
   of fillable PDFs. Use whenever the user asks to fill out, complete,
@@ -41,11 +43,66 @@ When the user asks to fill out, complete, or submit a form:
 1. **Identify the form** — its schema/template, its required and optional
    fields, and where completed submissions live.
 2. **Fetch the last 3 submissions** of that same form type before writing
-   anything (Guardrail 1).
-3. **Collect the user's input** — typed or voice-transcribed, in any order.
+   anything (Guardrail 1), and load them into a session with
+   `scripts/form_session.py new` (see "The session script" below).
+3. **Collect the user's input** — typed or voice-transcribed, in any order —
+   recording fields into the session draft as they arrive.
 4. **Apply the guardrails below**, in order, before any upload/submit/save.
 5. **Read back the completed form** and get explicit confirmation before
    submitting.
+
+## The session script (`scripts/form_session.py`)
+
+A stdlib-only helper (no dependencies) that keeps the whole fill in **one
+JSON session dict** — the previous submissions plus the in-progress draft —
+so you never re-fetch or re-derive state mid-fill. Run
+`python scripts/form_session.py -h` for full usage. Three jobs:
+
+1. **Load the last 3 forms lightweight.** After fetching the previous
+   submissions (over MCP, from files, wherever), write each as JSON and run:
+
+   ```bash
+   python scripts/form_session.py new --form-type <type> \
+       --state session.json prev_oldest.json prev_mid.json prev_newest.json
+   ```
+
+   Then record the user's answers as they arrive:
+
+   ```bash
+   python scripts/form_session.py set --state session.json weld_no=W-104 grade=A106
+   ```
+
+   It is also importable (`new_session`, `save_state`, `load_state`,
+   `markdown_table`, `html_table`) if you are scripting a larger step.
+
+2. **Preview on demand — not every time.**
+
+   ```bash
+   python scripts/form_session.py preview --state session.json          # markdown
+   python scripts/form_session.py preview --state session.json --html t.html
+   ```
+
+   Renders one row per field, one column per previous form plus a **New
+   entry** column — 4 columns when all 3 previous forms exist, fewer when
+   there are fewer. Show the markdown table inline; use the HTML output
+   inside an artifact only when the user asks for one. **Do not preview on
+   every fill** — show it when the user asks, or when there is a speed bump
+   in producing a good-quality form (a suspected duplicate, a data-quality
+   question, a confused or stuck user). When there are issues, prefer
+   showing the previous work and letting the user read it for context over
+   describing it.
+
+3. **Save and resume a partial fill.** The session file already *is* the
+   save: the full dict — previous forms included — lives in `--state
+   session.json`, so when the user stops mid-form ("I'll get the heat number
+   this afternoon") just tell them where the session file is. Resuming is
+   pointing any command at that file; the previous entries never need to be
+   fetched again:
+
+   ```bash
+   python scripts/form_session.py show --state session.json    # whole session
+   python scripts/form_session.py draft --state session.json   # draft only
+   ```
 
 ## Guardrail 1 — Duplicate detection (the "didn't I already report that?" check)
 

@@ -20,8 +20,15 @@ the field, guarding against the classic failure modes of fast paperwork:
 6. **Pencil-whipping** — "just copy the last form" triggers a full read-back
    of every field with explicit verbal or typed approval required.
 
-It is a documentation-only skill: no scripts, no dependencies — pure agent
-behavior.
+The guardrails are pure agent behavior, backed by one stdlib-only helper for
+speed: `scripts/form_session.py` keeps the whole fill in a single JSON
+session dict — the last 3 submissions plus the in-progress draft — renders a
+side-by-side comparison table (markdown inline, or HTML for an artifact) with
+one column per previous form plus the new entry, and lets a partially filled
+form be saved to file and resumed later without re-fetching the previous
+submissions. Previews are on demand, not every fill: the agent shows previous
+work when the user asks or when something needs context (a suspected
+duplicate, a data-quality question).
 
 ## Where it shines
 
