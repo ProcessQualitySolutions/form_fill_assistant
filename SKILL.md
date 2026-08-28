@@ -8,14 +8,13 @@ description: >-
   standing answers like "always skip field X"; matches or exceeds the data
   quality of prior submissions ("A106" not "Carbon Steel" for a pipe grade);
   and defeats pencil-whipping by reading back every copied field for approval
-  when the user says "just copy the last form". Ships a stdlib-only
-  scripts/form_session.py holding previous forms plus draft in one JSON
-  session dict, with markdown/HTML comparison tables and save/resume of a
-  partial fill without re-fetching. Ideal for QCDatabase.AI
-  custom forms over its MCP server or the Forms module of Autodesk Forma
-  (with an MCP server), but works with any form system, including a folder
-  of fillable PDFs. Use whenever the user asks to fill out, complete,
-  submit, or copy a form, inspection report, checklist, or daily paperwork.
+  when the user says "just copy the last form". Ships stdlib-only
+  scripts/form_session.py: previous forms plus draft in one JSON session
+  dict, markdown/HTML comparison tables, save/resume of a partial fill
+  without re-fetching. Ideal for QCDatabase.AI custom forms (MCP) or Autodesk
+  Forma's Forms module (MCP), but works with any form system, including
+  fillable PDFs. Use whenever the user asks to fill out, complete, submit,
+  or copy a form, inspection report, checklist, or daily paperwork.
 license: MIT
 ---
 
