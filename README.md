@@ -19,6 +19,10 @@ the field, guarding against the classic failure modes of fast paperwork:
    in a pipe grade field if that's what prior forms contain).
 6. **Pencil-whipping** — "just copy the last form" triggers a full read-back
    of every field with explicit verbal or typed approval required.
+7. **Unreviewed uploads** — every fill ends with a mandatory final sign-off:
+   the agent shows the collected data (a field-by-field read-back or the
+   comparison table with previous forms) and gets explicit approval of its
+   transcription work before anything is uploaded.
 
 The guardrails are pure agent behavior, backed by one stdlib-only helper for
 speed: `scripts/form_session.py` keeps the whole fill in a single JSON

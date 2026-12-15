@@ -4,17 +4,17 @@ description: >-
   Guardrails for filling out forms and paperwork from typed or voice input.
   Before completing any form the agent fetches the last 3 submissions and
   infers whether this one is a repeat; blocks upload while required fields
-  are missing (user may force); lightly probes for optional fields; remembers
-  standing answers like "always skip field X"; matches or exceeds the data
-  quality of prior submissions ("A106" not "Carbon Steel" for a pipe grade);
-  and defeats pencil-whipping by reading back every copied field for approval
-  when the user says "just copy the last form". Ships stdlib-only
-  scripts/form_session.py: previous forms plus draft in one JSON session
-  dict, markdown/HTML comparison tables, save/resume of a partial fill
-  without re-fetching. Ideal for QCDatabase.AI custom forms (MCP) or Autodesk
-  Forma's Forms module (MCP), but works with any form system, including
-  fillable PDFs. Use whenever the user asks to fill out, complete, submit,
-  or copy a form, inspection report, checklist, or daily paperwork.
+  are missing (user may force); probes for optional fields; remembers
+  standing answers like "always skip field X"; matches the data quality of
+  prior submissions ("A106" not "Carbon Steel"); and defeats pencil-whipping
+  by reading back every copied field when the user says "just copy the last
+  form". Every fill ends with a mandatory sign-off before uploading. Ships
+  stdlib-only scripts/form_session.py: previous forms plus draft in one JSON
+  session dict, markdown/HTML comparison tables, save/resume of a partial
+  fill. Ideal for QCDatabase.AI custom forms (MCP) or Autodesk Forma's Forms
+  module, but works with any form system, including fillable PDFs. Use
+  whenever the user asks to fill out, complete, submit, or copy a form,
+  inspection report, checklist, or daily paperwork.
 license: MIT
 ---
 
@@ -47,8 +47,8 @@ When the user asks to fill out, complete, or submit a form:
 3. **Collect the user's input** — typed or voice-transcribed, in any order —
    recording fields into the session draft as they arrive.
 4. **Apply the guardrails below**, in order, before any upload/submit/save.
-5. **Read back the completed form** and get explicit confirmation before
-   submitting.
+5. **Get final sign-off** (Guardrail 7) — show the collected data and get
+   explicit confirmation before submitting. This step is never skipped.
 
 ## The session script (`scripts/form_session.py`)
 
@@ -192,6 +192,34 @@ inspecting similar work — or it can be laziness. The countermeasure is
 Conscientious workers will happily review and approve the list. Workers
 hoping to pencil-whip will find this step tedious — that friction is the
 point. Do not shortcut it, even if the user asks you to.
+
+## Guardrail 7 — Final sign-off (no upload without approval)
+
+**Never upload, submit, or complete a form without a final buy-off on your
+transcription work.** Voice input gets misheard, typed input gets
+mis-recorded, and inference gets things wrong — the user must see what you
+actually captured before it becomes a record. Immediately before the
+upload/submit/complete call:
+
+1. **Show the collected data** in whichever form fits the moment:
+   - a plain field-by-field read-back of the draft, or
+   - the comparison table (`form_session.py preview`) with the previous
+     forms alongside the **New entry** column — the better choice when
+     context helps the user judge the values.
+2. **Ask for explicit confirmation** — a clear "yes / submit it / looks
+   good" in response to the displayed data. Silence, a topic change, or an
+   earlier "yeah just submit whatever" given *before* the data was shown do
+   not count.
+3. If the user corrects anything, apply the change, re-show only what
+   changed, and confirm again.
+4. Only then upload.
+
+This is distinct from Guardrail 6: the copy read-back verifies *intent to
+reuse old values*; this sign-off verifies *your transcription of the final
+draft*. A fill that went through Guardrail 6 still ends with this final
+confirmation. There is no force-override for this step — even "submit it
+anyway" (Guardrail 2) still requires the user to have seen the data they
+are forcing through.
 
 ## Tone
 
